@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arnold Alva — Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+
+<style>
+:root {
+  --bg: #050a10;
+  --surface: #0b1220;
+  --border: rgba(255,255,255,0.06);
+  --accent: #00d4ff;
+  --accent2: #7b5ea7;
+  --text: #dde4f0;
+  --muted: #5a6a82;
+  --glow: rgba(0, 212, 255, 0.15);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* ── AMBIENT BLOBS ── */
+.blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  animation: drift 20s ease-in-out infinite alternate;
+}
+.blob-1 { width: 600px; height: 600px; background: rgba(0,212,255,0.06); top: -200px; left: -200px; }
+.blob-2 { width: 500px; height: 500px; background: rgba(123,94,167,0.07); bottom: -150px; right: -150px; animation-delay: -10s; }
+.blob-3 { width: 350px; height: 350px; background: rgba(0,212,255,0.04); top: 50%; left: 50%; animation-delay: -5s; }
+
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(40px,30px) scale(1.08); }
+}
+
+/* ── LAYOUT ── */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 280px;
+  height: 100vh;
+  background: rgba(11,18,32,0.85);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border);
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 88px;
+  margin: 0 auto 20px;
+}
+
+.avatar-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent), var(--accent2), var(--accent));
+  animation: spin 4s linear infinite;
+  z-index: -1;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.avatar-wrap img {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  display: block;
+  object-fit: cover;
+}
+
+.sidebar-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.sidebar-role {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-align: center;
+  margin-top: 6px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 28px 0;
+}
+
+.nav-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 3px 0;
+  border-radius: 10px;
+  color: #8899aa;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 400;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.nav a .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.nav a:hover {
+  background: rgba(0,212,255,0.06);
+  border-color: rgba(0,212,255,0.15);
+  color: var(--accent);
+}
+.nav a:hover .dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+.status-chip {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid rgba(0,212,255,0.12);
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.status-chip .ping {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.5);
+  animation: ping 2s ease-in-out infinite;
+}
+
+@keyframes ping {
+  0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+}
+
+/* ── MAIN ── */
+.main {
+  margin-left: 280px;
+  padding: 60px 48px;
+  width: calc(100% - 280px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ── SECTION HEADERS ── */
+.section-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--accent);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-tag::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+
+section { margin-bottom: 70px; }
+
+/* ── HERO / ABOUT ── */
+.hero-text {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: #8899aa;
+  max-width: 620px;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.hero-text strong { color: var(--text); font-weight: 500; }
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 36px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── SKILLS ── */
+.skill-group { margin-bottom: 20px; }
+
+.skill-group-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-family: 'DM Mono', monospace;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: #aabbc8;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.tag i {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tag:hover {
+  background: rgba(0,212,255,0.08);
+  border-color: rgba(0,212,255,0.25);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* ── PROJECTS ── */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  cursor: default;
+}
+
+.project-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,212,255,0.05) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.project-card:hover {
+  border-color: rgba(0,212,255,0.2);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,212,255,0.1);
+}
+
+.project-card:hover::before { opacity: 1; }
+
+.project-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+  letter-spacing: 0.1em;
+}
+
+.project-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+
+.project-desc {
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stack-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #667788;
+  letter-spacing: 0.05em;
+}
+
+/* Featured project */
+.project-card.featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 20px;
+  background: linear-gradient(135deg, #0b1220, #0d1628);
+}
+
+.project-card.featured .project-title { font-size: 1.25rem; }
+.project-card.featured .project-desc { font-size: 0.88rem; }
+
+.featured-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #1e2d40; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2a3f58; }
+
+/* ── ANIMATIONS ── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: fadeUp 0.7s ease forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in:nth-child(1) { animation-delay: 0.1s; }
+.fade-in:nth-child(2) { animation-delay: 0.2s; }
+.fade-in:nth-child(3) { animation-delay: 0.3s; }
+.fade-in:nth-child(4) { animation-delay: 0.4s; }
+.fade-in:nth-child(5) { animation-delay: 0.5s; }
+.fade-in:nth-child(6) { animation-delay: 0.6s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  .wrapper { grid-template-columns: 1fr; }
+  .sidebar { position: relative; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; padding: 24px; gap: 20px; align-items: center; }
+  .sidebar-name, .sidebar-role { text-align: left; }
+  .avatar-wrap { margin: 0; }
+  .main { margin-left: 0; padding: 36px 24px; }
+  .hero-stats { gap: 24px; }
+  .project-card.featured { grid-column: auto; grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="avatar-wrap">
+      <img src="https://api.dicebear.com/7.x/initials/svg?seed=AA&backgroundColor=0b1220&textColor=00d4ff" alt="Arnold Alva">
+    </div>
+
+    <div class="sidebar-name">Arnold Alva</div>
+    <div class="sidebar-role">Full Stack · Backend · Mobile</div>
+
+    <div class="divider"></div>
+
+    <div class="nav-label">Navegación</div>
+    <nav class="nav">
+      <a href="#sobre-mi"><span class="dot"></span>Sobre mí</a>
+      <a href="#tecnologias"><span class="dot"></span>Tecnologías</a>
+      <a href="#proyectos"><span class="dot"></span>Proyectos</a>
+    </nav>
+
+    <div class="divider"></div>
+
+    <div class="status-chip">
+      <span class="ping"></span>
+      Disponible para proyectos
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ABOUT -->
+    <section id="sobre-mi">
+      <div class="section-tag">01 — Perfil</div>
+      <h2 class="section-title">Hola, soy Arnold.</h2>
+      <p class="hero-text">
+        Desarrollador especializado en <strong>backend robusto</strong>, aplicaciones web modernas y <strong>desarrollo móvil</strong>.
+        Construyo APIs escalables, sistemas completos y soluciones que equilibran arquitectura sólida con experiencia de usuario fluida.
+        Me apasiona escribir código limpio y resolver problemas reales con tecnología.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat fade-in">
+          <span class="stat-num">6+</span>
+          <span class="stat-label">Proyectos</span>
+        </div>
+        <div class="stat fade-in">
+          <span class="stat-num">5+</span>
+          <span class="stat-label">Frameworks</span>
+        </div>
+        <div class="stat fade-in">
+          <span class="stat-num">1+</span>
+          <span class="stat-label">Años exp.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="tecnologias">
+      <div class="section-tag">02 — Stack</div>
+      <h2 class="section-title">Tecnologías</h2>
+
+      <div class="skill-group">
+        <div class="skill-group-name">Lenguajes</div>
+        <div class="tags">
+          <span class="tag"><i class="devicon-javascript-plain colored"></i>JavaScript</span>
+          <span class="tag"><i class="devicon-typescript-plain colored"></i>TypeScript</span>
+          <span class="tag"><i class="devicon-java-plain colored"></i>Java</span>
+          <span class="tag"><i class="devicon-php-plain colored"></i>PHP</span>
+          <span class="tag"><i class="devicon-python-plain colored"></i>Python</span>
+          <span class="tag"><i class="devicon-html5-plain colored"></i>HTML</span>
+          <span class="tag"><i class="devicon-css3-plain colored"></i>CSS</span>
+          <span class="tag"><i class="devicon-kotlin-plain colored"></i>Kotlin</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-group-name">Frameworks & Librerías</div>
+        <div class="tags">
+          <span class="tag"><i class="devicon-react-original colored"></i>React</span>
+          <span class="tag"><i class="devicon-react-original colored"></i>React Native</span>
+          <span class="tag"><i class="devicon-nestjs-plain colored"></i>NestJS</span>
+          <span class="tag"><i class="devicon-spring-plain colored"></i>Spring Boot</span>
+          <span class="tag"><i class="devicon-django-plain colored"></i>Django</span>
+          <span class="tag"><i class="devicon-laravel-plain colored"></i>Laravel</span>
+          <span class="tag"><i class="devicon-express-original colored"></i>Express</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-group-name">Bases de Datos</div>
+        <div class="tags">
+          <span class="tag"><i class="devicon-postgresql-plain colored"></i>PostgreSQL</span>
+          <span class="tag"><i class="devicon-mysql-plain colored"></i>MySQL</span>
+          <span class="tag"><i class="devicon-mongodb-plain colored"></i>MongoDB</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-group-name">Herramientas</div>
+        <div class="tags">
+          <span class="tag"><i class="devicon-git-plain colored"></i>Git</span>
+          <span class="tag"><i class="devicon-docker-plain colored"></i>Docker</span>
+          <span class="tag"><i class="devicon-fastapi-plain colored"></i>REST APIs</span>
+          <span class="tag"><i class="devicon-vitejs-plain colored"></i>Vite</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="proyectos">
+      <div class="section-tag">03 — Trabajo</div>
+      <h2 class="section-title">Proyectos</h2>
+
+      <div class="projects-grid">
+
+        <!-- FEATURED -->
+        <div class="project-card featured fade-in">
+          <div>
+            <div class="project-number">01 — DESTACADO</div>
+            <div class="project-title">RiderApp</div>
+            <div class="project-desc">
+              Aplicación móvil para gestión de riders y entregas en tiempo real.
+              Incluye rastreo GPS en vivo, asignación automática de pedidos, historial de rutas
+              y panel administrativo. Arquitectura orientada a eventos con WebSockets para actualizaciones instantáneas.
+            </div>
+            <div class="project-stack">
+              <span class="stack-badge">React Native</span>
+              <span class="stack-badge">NestJS</span>
+              <span class="stack-badge">WebSockets</span>
+              <span class="stack-badge">PostgreSQL</span>
+              <span class="stack-badge">JWT</span>
+            </div>
+          </div>
+          <span class="featured-badge">MOBILE</span>
+        </div>
+
+        <div class="project-card fade-in">
+          <div class="project-number">02</div>
+          <div class="project-title">App Vocacional</div>
+          <div class="project-desc">Orientación profesional con análisis de perfil e intereses del usuario.</div>
+          <div class="project-stack">
+            <span class="stack-badge">Kotlin</span>
+            <span class="stack-badge">Spring Boot</span>
+          </div>
+        </div>
+
+        <div class="project-card fade-in">
+          <div class="project-number">03</div>
+          <div class="project-title">Plataforma Gamificada</div>
+          <div class="project-desc">Sistema educativo con mecánicas de juego, puntos y progresión de usuarios.</div>
+          <div class="project-stack">
+            <span class="stack-badge">Laravel</span>
+            <span class="stack-badge">Blade</span>
+            <span class="stack-badge">MySQL</span>
+          </div>
+        </div>
+
+        <div class="project-card fade-in">
+          <div class="project-number">04</div>
+          <div class="project-title">Sistema Restaurante</div>
+          <div class="project-desc">Gestión completa de pedidos, mesas, menú y reportes para restaurantes.</div>
+          <div class="project-stack">
+            <span class="stack-badge">React</span>
+            <span class="stack-badge">Vite</span>
+            <span class="stack-badge">Spring Boot</span>
+          </div>
+        </div>
+
+        <div class="project-card fade-in">
+          <div class="project-number">05</div>
+          <div class="project-title">TravelMarket</div>
+          <div class="project-desc">Marketplace de servicios turísticos con reservas y pagos integrados.</div>
+          <div class="project-stack">
+            <span class="stack-badge">Kotlin</span>
+            <span class="stack-badge">Django</span>
+            <span class="stack-badge">PostgreSQL</span>
+          </div>
+        </div>
+
+        <div class="project-card fade-in">
+          <div class="project-number">06</div>
+          <div class="project-title">E-commerce</div>
+          <div class="project-desc">Tienda online con carrito, gestión de inventario y pasarela de pagos.</div>
+          <div class="project-stack">
+            <span class="stack-badge">React</span>
+            <span class="stack-badge">Django</span>
+            <span class="stack-badge">MongoDB</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
